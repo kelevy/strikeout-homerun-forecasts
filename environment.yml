@@ -1,4 +1,4 @@
-name: bluejays
+name: strikeout-homerun-forecasts
 channels:
   - defaults
 dependencies:
