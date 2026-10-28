@@ -11,4 +11,5 @@ dependencies:
   - python=3.11
   - statsmodels
   - jupyterlab
+  - xgboost
 prefix: /Users/klevy/anaconda3/envs/bluejays
