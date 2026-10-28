@@ -1,0 +1,14 @@
+name: bluejays
+channels:
+  - defaults
+dependencies:
+  - scikit-learn
+  - numpy
+  - ipykernel
+  - pandas
+  - scipy
+  - matplotlib
+  - python=3.11
+  - statsmodels
+  - jupyterlab
+prefix: /Users/klevy/anaconda3/envs/bluejays
