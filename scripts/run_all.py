@@ -6,10 +6,10 @@ Usage (from the project root):
 Steps:
     1. Load and clean the raw data.
     2. Build the modeling table (target seasons from config) and the forecast table.
-    3. Shrink past K and HR rates towards the league rate (M from config).
-    4. Fit the model chosen in config on all target seasons; each player is predicted
-       by a model trained on exactly the features he has.
-    5. Scale predicted rates to 600 PA and save the forecasts.
+    3. Fit the model chosen in config on all target seasons and forecast K and HR
+       per 600 PA (shrinkage towards the league rate, then the configured model;
+       each player is predicted by a model trained on exactly the features he has).
+    4. Save the forecasts.
 Intermediate tables are saved to the processed-data folder for inspection.
 """
 
@@ -26,6 +26,7 @@ from src.config import load_config
 from src.data import load_raw, clean_data
 from src.features import build_rows, build_forecast_table, walk_forward_split
 from src.model import apply_shrinkage, fit_predict, model_factory
+from src.forecast import make_forecasts, save_forecasts
 
 
 def save_tables(tables, folder):
@@ -62,44 +63,14 @@ def main():
         "forecast_table": forecast_table,
     }, paths["processed"])
 
-    # 3. Shrinkage towards the league rate
-    league_k = np.average(table["target_k_rate"], weights=table["target_pa"])
-    league_hr = np.average(table["target_hr_rate"], weights=table["target_pa"])
-    shr = model_cfg["shrinkage"]
-    shrink_args = (league_k, league_hr, shr["M_k"], shr["M_hr"])
-    train_shrunk = apply_shrinkage(table, *shrink_args)
-    fc_shrunk = apply_shrinkage(forecast_table, *shrink_args)
-
-    # 4. Final model and predictions
-    pred = {}
-    for short, target, rate, league in [("k", "target_k_rate", "k_rate", league_k),
-                                        ("hr", "target_hr_rate", "hr_rate", league_hr)]:
-        make_model = model_factory(model_cfg, short)
-        if make_model is None:
-            # Shrinkage only: the shrunk rate is the forecast; players without
-            # past rates get the league rate (no evidence, so full shrinkage)
-            pred[target] = fc_shrunk[rate].fillna(league).to_numpy()
-        else:
-            pred[target] = fit_predict(make_model, train_shrunk, fc_shrunk, target)
+    # 3. Final model and forecasts
+    forecasts = make_forecasts(table, forecast_table, model_cfg)
     print(f"Model: {model_cfg['name']}")
 
-    # 5. Scale to 600 PA and save
-    scale = model_cfg["pa_scale"]
-    forecasts = pd.DataFrame({
-        "player_name": forecast_table["player_name"],
-        "player_id": forecast_table["player_id"],
-        "expectedStrikeOuts": pred["target_k_rate"] * scale,
-        "expectedHomeRuns": pred["target_hr_rate"] * scale,
-    }).round(1)
-
-    assert forecasts["player_id"].is_unique, "Duplicate players in forecasts"
-    assert not forecasts.isna().any().any(), "Missing values in forecasts"
-
+    # 4. Save
     out_path = Path(paths["forecast"])
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    forecasts.to_csv(out_path, index=False)
+    save_forecasts(forecasts, out_path)
     print(f"Saved {len(forecasts)} forecasts to {out_path}")
-
 
 if __name__ == "__main__":
     main()
