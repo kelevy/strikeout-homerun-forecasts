@@ -10,6 +10,7 @@ RATE_COLS = [
     ("double", "2b_rate"),
     ("triple", "3b_rate"),
 ]
+
 BT_COLS = ["avg_swing_speed", "avg_swing_length", "attack_angle", "attack_direction"]
 
 
@@ -42,14 +43,14 @@ def build_rows(df, target_year, lookback=3, recency=(5, 4, 3), require_target=Tr
         without outcomes)
     """
 
-    # The earliest season can only serve as input: a target year needs at least one prior season in the data.
+    # The earliest season can only serve as input: a target year needs at least one prior season in the data
     if target_year - 1 < df["year"].min():
         raise ValueError(
             f"No prior seasons available for target_year={target_year} "
             f"(data starts in {df['year'].min()})"
         )
 
-    # At least one recency weight is needed per lookback season; extra recency weights are ignored.
+    # At least one recency weight is needed per lookback season; extra recency weights are ignored
     if len(recency) < lookback:
         raise ValueError(f"recency needs at least {lookback} weights, got {len(recency)}")
 
@@ -71,19 +72,15 @@ def build_rows(df, target_year, lookback=3, recency=(5, 4, 3), require_target=Tr
             "target_year": target_year,
             "n_seasons": g["year"].nunique(),
             "prior_pa": g["pa"].sum(),
-            "pa_per_season": g["pa"].sum() / g["year"].nunique(),   # new
+            "pa_per_season": g["pa"].sum() / g["year"].nunique(),
             "age": g["player_age"].iloc[g["year"].argmax()] + (target_year - g["year"].max()),
         }
-
-
         # Box-score rates: per-season rate, averaged with weights recency x PA
         for col, name in RATE_COLS:
             row[name] = _weighted_mean(g[col] / g["pa"], g["w"])
-
         # Bat tracking: seasonal averages, averaged with weights recency x PA
         for col in BT_COLS:
             row[col] = _weighted_mean(g[col], g["w"])
-
         rows.append(row)
 
     feats = pd.DataFrame(rows)
@@ -139,4 +136,3 @@ def build_forecast_table(df, forecast_year=2027, min_ab=100, min_pa_if_ab_missin
 
     feats = build_rows(df, forecast_year, require_target=False, **kwargs)
     return feats[feats["player_id"].isin(fc_ids)].reset_index(drop=True)
-

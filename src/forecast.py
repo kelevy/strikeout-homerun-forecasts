@@ -41,7 +41,7 @@ def make_forecasts(table, forecast_table, model_cfg):
 
 
 def save_forecasts(forecasts, path):
-    """Check and save the forecasts as CSV (one decimal)."""
+    """Check and save the forecasts as CSV."""
     assert forecasts["player_id"].is_unique, "Duplicate players in forecasts"
     assert not forecasts.isna().any().any(), "Missing values in forecasts"
     path.parent.mkdir(parents=True, exist_ok=True)

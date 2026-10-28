@@ -1,9 +1,8 @@
 # src/model.py
 import numpy as np
 import pandas as pd
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.linear_model import Ridge
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 PA_SCALE = 600
@@ -13,8 +12,6 @@ FEATURES = [
     "avg_swing_speed", "avg_swing_length", "attack_angle", "attack_direction",
     "age", "n_seasons", "pa_per_season"
 ]
-
-BT_COLS = ["avg_swing_speed", "avg_swing_length", "attack_angle", "attack_direction"]
 
 
 def weighted_rmse(y_true, y_pred, weights):

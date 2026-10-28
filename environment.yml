@@ -1,15 +1,13 @@
 name: strikeout-homerun-forecasts
 channels:
-  - defaults
+  - conda-forge
 dependencies:
-  - scikit-learn
-  - numpy
-  - ipykernel
-  - pandas
-  - scipy
-  - matplotlib
   - python=3.11
-  - statsmodels
-  - jupyterlab
+  - numpy
+  - pandas
+  - scikit-learn
   - xgboost
-prefix: /Users/klevy/anaconda3/envs/bluejays
+  - pyyaml
+  - matplotlib
+  - jupyterlab
+  - ipykernel

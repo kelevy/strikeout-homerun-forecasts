@@ -3,27 +3,29 @@
 
 paths:
   raw: data/raw/MLBData.csv
-  processed: data/processed          # now a folder: all intermediate tables go here
+  processed: data/processed
   forecast: outputs/forecasts2027.csv
   figures: figures
+
 
 data:
   target_years: [2024, 2025, 2026]   # seasons with observed targets
   forecast_year: 2027
-  split:                             # walk-forward split (used in 03_model)
+  split:                             # walk-forward split (used in 03_model_selection)
     train_year: 2024
     val_year: 2025
     test_year: 2026
 
+
 model:
   name: ridge                        # shrinkage | linear | ridge | xgboost
   pa_scale: 600
-  shrinkage:                         # tuned in 03_model, section 5
+  shrinkage:                         # tuned in 03_model_selection, section 5
     M_k: 100
     M_hr: 200
-  ridge:                             # tuned in 03_model, section 7
+  ridge:                             # tuned in 03_model_selection, section 7
     alpha_k: 30
     alpha_hr: 30
-  xgboost:                           # tuned in 03_model, section 8
+  xgboost:                           # tuned in 03_model_selection, section 8
     k:  {depth: 2, n_trees: 100, learning_rate: 0.05}
-    hr: {depth: 3, n_trees: 300, learning_rate: 0.02}
+    hr: {depth: 3, n_trees: 100, learning_rate: 0.05}

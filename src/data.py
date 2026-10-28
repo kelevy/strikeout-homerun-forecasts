@@ -1,6 +1,7 @@
+# src/data.py
 from pathlib import Path
 import pandas as pd
-import numpy as np 
+import numpy as np
 
 
 def load_raw(path: Path) -> pd.DataFrame:
@@ -8,7 +9,7 @@ def load_raw(path: Path) -> pd.DataFrame:
 
 
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
-    """Apply the corrections identified in 01_data.ipynb."""
+    """Apply the corrections identified in 01_data_exploration.ipynb."""
     df = df.copy()
 
     # Exact duplicate rows (Acuña Jr., Neto: every season appears twice)

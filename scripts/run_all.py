@@ -17,7 +17,6 @@ import argparse
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
@@ -25,7 +24,6 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 from src.config import load_config
 from src.data import load_raw, clean_data
 from src.features import build_rows, build_forecast_table, walk_forward_split
-from src.model import apply_shrinkage, fit_predict, model_factory
 from src.forecast import make_forecasts, save_forecasts
 
 
@@ -44,7 +42,7 @@ def main():
     config = load_config(args.config)
     paths, data_cfg, model_cfg = config["paths"], config["data"], config["model"]
 
-    # 1. Data
+    # 1. Data cleaning
     df = clean_data(load_raw(paths["raw"]))
     print(f"Cleaned data: {len(df)} player-seasons")
 
@@ -67,10 +65,11 @@ def main():
     forecasts = make_forecasts(table, forecast_table, model_cfg)
     print(f"Model: {model_cfg['name']}")
 
-    # 4. Save
+    # 4. Save forecasts
     out_path = Path(paths["forecast"])
     save_forecasts(forecasts, out_path)
     print(f"Saved {len(forecasts)} forecasts to {out_path}")
+
 
 if __name__ == "__main__":
     main()
